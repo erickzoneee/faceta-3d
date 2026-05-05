@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F7F4EE" />
+    <meta name="description" content="Faceta — Impresión 3D bajo demanda. Sube tu modelo, mira el precio al instante." />
+    <title>Faceta — Impresión 3D bajo demanda</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23B8C9F1' d='M16 3 L29 11 L29 22 L16 30 L3 22 L3 11 Z'/%3E%3Cpath fill='%23F4C2C2' d='M16 3 L29 11 L16 18 Z' opacity='.85'/%3E%3Cpath fill='%23BCE3CB' d='M16 18 L29 11 L29 22 Z' opacity='.85'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <!-- Floating decorative shapes -->
+    <div class="bg-shapes" aria-hidden="true">
+      <div class="bg-shape bg-shape-1"></div>
+      <div class="bg-shape bg-shape-2"></div>
+      <div class="bg-shape bg-shape-3"></div>
+    </div>
+
+    <nav class="navbar">
+      <a href="#top" class="logo" aria-label="Faceta inicio">
+        <span class="logo-mark">
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+            <path fill="var(--c-lavender)" d="M16 3 L29 11 L29 22 L16 30 L3 22 L3 11 Z" />
+            <path fill="var(--c-peach)" d="M16 3 L29 11 L16 18 Z" opacity=".9" />
+            <path fill="var(--c-mint)" d="M16 18 L29 11 L29 22 Z" opacity=".9" />
+            <path fill="var(--c-sky)" d="M16 18 L16 30 L3 22 Z" opacity=".75" />
+          </svg>
+        </span>
+        <span class="logo-name">Faceta</span>
+      </a>
+      <div class="nav-links">
+        <a href="#proceso">Proceso</a>
+        <a href="#cotizador">Cotizar</a>
+        <a href="#cotizador" id="navNfc" data-trigger="upsell">NFC + Web</a>
+        <a href="#catalogo">Catálogo</a>
+        <a href="#contacto" class="nav-cta">Pedir ahora</a>
+      </div>
+    </nav>
+
+    <main id="top">
+      <!-- HERO ============================================================ -->
+      <section class="hero">
+        <div class="hero-inner">
+          <div class="hero-text">
+            <span class="badge">
+              <span class="badge-dot"></span>
+              Impresión 3D bajo demanda
+            </span>
+            <h1>
+              De tu idea<br />
+              a tu mano,<br />
+              <em>en horas.</em>
+            </h1>
+            <p class="hero-lede">
+              Sube tu modelo, mira el precio al instante, y recibe tu pieza
+              impresa con el cuidado de un taller artesanal.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#cotizador">Cotizar mi modelo</a>
+              <a class="btn btn-ghost" href="#catalogo">Ver catálogo</a>
+            </div>
+            <a class="hero-nfc-hint" href="#cotizador" data-trigger="upsell">
+              <span class="hero-nfc-spark">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2 14 9 21 11 14 13 12 20 10 13 3 11 10 9z"/></svg>
+              </span>
+              <span>También combinamos con <strong>NFC + web a la medida</strong> →</span>
+            </a>
+            <div class="hero-stats">
+              <div><strong>3</strong><span>materiales</span></div>
+              <div><strong>24h</strong><span>respuesta</span></div>
+              <div><strong>0.1mm</strong><span>precisión</span></div>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div id="heroCanvas" class="hero-canvas"></div>
+            <div class="hero-glow"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROCESO ========================================================= -->
+      <section id="proceso" class="process">
+        <header class="section-head">
+          <span class="eyebrow">Cómo funciona</span>
+          <h2>Tu pieza,<br />en 4 pasos.</h2>
+          <p>Sin formularios eternos, sin cotizaciones por correo. Todo en tu navegador.</p>
+        </header>
+
+        <ol class="process-steps">
+          <li class="step" style="--step-c: var(--c-peach)">
+            <span class="step-num">01</span>
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <h3>Sube</h3>
+            <p>Arrastra tu archivo STL o explora el catálogo. ¿Solo tienes una foto? Más abajo te decimos cómo convertirla.</p>
+          </li>
+
+          <li class="step" style="--step-c: var(--c-mint)">
+            <span class="step-num">02</span>
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+            </div>
+            <h3>Cotiza</h3>
+            <p>Mira precio, peso y tiempo en vivo. Cambia material, relleno, escala o color sin perder la cotización.</p>
+          </li>
+
+          <li class="step" style="--step-c: var(--c-lavender)">
+            <span class="step-num">03</span>
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+            </div>
+            <h3>Imprimimos</h3>
+            <p>Calidad de capa 0.1mm. Te mandamos foto cuando esté lista — sin sorpresas, todo confirmas antes.</p>
+          </li>
+
+          <li class="step" style="--step-c: var(--c-sand)">
+            <span class="step-num">04</span>
+            <div class="step-icon">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h11l4 4v6h-3"/><circle cx="8" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M3 7v10h2"/></svg>
+            </div>
+            <h3>Recibes</h3>
+            <p>Recoge en CDMX o pide envío a la República. Si llevas chip NFC, te entregamos también la web programada.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- COTIZADOR ======================================================= -->
+      <section id="cotizador" class="quoter">
+        <header class="section-head">
+          <span class="eyebrow">Cotizador</span>
+          <h2>Sube. Mira. Pide.</h2>
+          <p>Tu archivo nunca sale de tu navegador. Calculamos peso, tiempo y precio en tiempo real.</p>
+        </header>
+
+        <div class="quoter-grid">
+          <!-- Viewer -->
+          <div class="viewer-card">
+            <div id="viewer" class="viewer"></div>
+
+            <div class="viewer-overlay" id="dropZone">
+              <div class="drop-content">
+                <div class="drop-icon">
+                  <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3v12" />
+                    <path d="m6 9 6-6 6 6" />
+                    <path d="M3 21h18" />
+                  </svg>
+                </div>
+                <p class="drop-title">Arrastra tu archivo <strong>STL</strong> aquí</p>
+                <p class="drop-or">o</p>
+                <button class="btn btn-primary btn-sm" id="uploadBtn" type="button">
+                  Selecciona un archivo
+                </button>
+                <input type="file" id="fileInput" accept=".stl" hidden />
+                <p class="drop-hint">100% privado · todo en tu navegador</p>
+              </div>
+              <button class="drop-help" id="photoHelpBtn" type="button" aria-haspopup="dialog" aria-label="¿No tienes un archivo 3D? ¿Solo tienes una foto?" title="¿Solo tienes una foto?">?</button>
+            </div>
+
+            <div class="viewer-toolbar" id="viewerToolbar" hidden>
+              <button class="tool-btn" id="resetView" title="Centrar vista">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 4v5h5"/></svg>
+              </button>
+              <button class="tool-btn" id="toggleWire" title="Mostrar malla">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 12h16M12 4v16"/></svg>
+              </button>
+              <button class="tool-btn" id="changeFile" title="Cambiar archivo">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              </button>
+            </div>
+
+            <div class="viewer-info" id="viewerInfo" hidden>
+              <div><span>Tamaño</span><strong id="dimX">—</strong></div>
+              <div><span>Volumen</span><strong id="volStat">—</strong></div>
+              <div><span>Triángulos</span><strong id="triStat">—</strong></div>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <aside class="controls">
+            <div class="control-block">
+              <label class="control-label">Material</label>
+              <div class="material-cards" role="radiogroup" aria-label="Material">
+                <button class="material-card is-active" data-material="PLA" type="button" role="radio" aria-checked="true">
+                  <span class="material-name">PLA</span>
+                  <span class="material-desc">Decorativo</span>
+                  <span class="material-rate">$3.00/g</span>
+                </button>
+                <button class="material-card" data-material="PETG" type="button" role="radio" aria-checked="false">
+                  <span class="material-name">PETG</span>
+                  <span class="material-desc">Resistente</span>
+                  <span class="material-rate">$4.50/g</span>
+                </button>
+                <button class="material-card" data-material="TPU" type="button" role="radio" aria-checked="false">
+                  <span class="material-name">TPU</span>
+                  <span class="material-desc">Flexible</span>
+                  <span class="material-rate">$7.00/g</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="control-label-row">
+                <label class="control-label" for="infillSlider">Relleno</label>
+                <span class="control-val" id="infillValue">20%</span>
+              </div>
+              <input type="range" id="infillSlider" min="10" max="100" step="5" value="20" />
+              <div class="slider-track-meta">
+                <span>ligero</span><span>fuerte</span>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="control-label-row">
+                <label class="control-label" for="scaleSlider">Escala</label>
+                <span class="control-val" id="scaleValue">100%</span>
+              </div>
+              <input type="range" id="scaleSlider" min="50" max="200" step="5" value="100" />
+              <div class="slider-track-meta">
+                <span>50%</span><span>200%</span>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <label class="control-label">Color</label>
+              <div class="color-palette" id="colorPalette" role="radiogroup" aria-label="Color">
+                <button class="color-chip is-active" style="--chip-c: #F4C2C2" data-color="#F4C2C2" aria-label="Rosa" role="radio" aria-checked="true"></button>
+                <button class="color-chip" style="--chip-c: #BCE3CB" data-color="#BCE3CB" aria-label="Menta" role="radio" aria-checked="false"></button>
+                <button class="color-chip" style="--chip-c: #B8C9F1" data-color="#B8C9F1" aria-label="Lavanda" role="radio" aria-checked="false"></button>
+                <button class="color-chip" style="--chip-c: #F8DEB1" data-color="#F8DEB1" aria-label="Durazno" role="radio" aria-checked="false"></button>
+                <button class="color-chip" style="--chip-c: #2D2D33" data-color="#2D2D33" aria-label="Negro mate" role="radio" aria-checked="false"></button>
+                <button class="color-chip" style="--chip-c: #F7F4EE" data-color="#F7F4EE" aria-label="Crudo" role="radio" aria-checked="false"></button>
+              </div>
+            </div>
+
+            <div class="price-card">
+              <div class="price-meta">
+                <div><span>Peso</span><strong id="weightMeta">— g</strong></div>
+                <div><span>Tiempo</span><strong id="timeMeta">— h</strong></div>
+                <div><span>Material</span><strong id="materialMeta">PLA</strong></div>
+              </div>
+              <div class="price-divider"></div>
+              <div class="price-display">
+                <span class="price-currency">$</span>
+                <span class="price-value" id="priceNum">—</span>
+                <span class="price-unit">MXN</span>
+              </div>
+              <div class="price-compare" id="priceCompare" hidden>
+                <span>en otros materiales:</span>
+                <span class="alt-pill" data-alt="PLA"></span>
+                <span class="alt-pill" data-alt="PETG"></span>
+                <span class="alt-pill" data-alt="TPU"></span>
+              </div>
+
+              <!-- UPSELL — Producto Conectado (NFC + Web) -->
+              <div class="upsell" id="upsell">
+                <button class="upsell-toggle" id="upsellToggle" type="button" aria-expanded="false" aria-controls="upsellPanel">
+                  <span class="upsell-spark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2 14 9 21 11 14 13 12 20 10 13 3 11 10 9z"/></svg>
+                  </span>
+                  <span class="upsell-text">
+                    <strong>Hazla un Producto Conectado</strong>
+                    <small>NFC + web a la medida · cotización personalizada</small>
+                  </span>
+                  <span class="upsell-chev" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  </span>
+                </button>
+
+                <div class="upsell-panel" id="upsellPanel" hidden>
+                  <p class="upsell-lede">Combinamos tu pieza física con un chip NFC y una página web. Tu cliente acerca el celular y abre tu mundo digital. Sin app, sin instalar nada.</p>
+
+                  <div class="upsell-trio">
+                    <div class="upsell-step" style="--us-c: var(--c-peach)">
+                      <div class="upsell-step-icon">
+                        <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
+                          <path fill="var(--c-peach)" d="M16 3 L29 11 L29 22 L16 30 L3 22 L3 11 Z"/>
+                          <path fill="rgba(0,0,0,.12)" d="M16 3 L29 11 L16 18 Z"/>
+                        </svg>
+                      </div>
+                      <strong>Pieza</strong>
+                      <small>impresa</small>
+                    </div>
+                    <div class="upsell-arrow">+</div>
+                    <div class="upsell-step" style="--us-c: var(--c-mint)">
+                      <div class="upsell-step-icon">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--c-mint-deep)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="2.4" fill="var(--c-mint)" stroke="none"/>
+                          <path d="M8.5 8.5a5 5 0 0 1 7 0"/>
+                          <path d="M5.7 5.7a9 9 0 0 1 12.6 0"/>
+                        </svg>
+                      </div>
+                      <strong>NFC</strong>
+                      <small>chip embebido</small>
+                    </div>
+                    <div class="upsell-arrow">+</div>
+                    <div class="upsell-step" style="--us-c: var(--c-lavender)">
+                      <div class="upsell-step-icon">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--c-lavender-deep)" stroke-width="1.6" aria-hidden="true">
+                          <rect x="3" y="5" width="18" height="14" rx="2" fill="var(--c-lavender)" stroke="none"/>
+                          <rect x="3" y="5" width="18" height="14" rx="2"/>
+                          <path d="M3 9h18"/>
+                        </svg>
+                      </div>
+                      <strong>Web</strong>
+                      <small>a la medida</small>
+                    </div>
+                  </div>
+
+                  <div class="upsell-uses">
+                    <small>Casos donde explota:</small>
+                    <ul>
+                      <li>Tarjeta presentación 3D que abre tu portfolio</li>
+                      <li>Llavero de marca con WhatsApp directo</li>
+                      <li>Pieza coleccionable con autentificación</li>
+                      <li>Menú QR + 3D para restaurantes</li>
+                      <li>Regalo personalizado con video privado</li>
+                    </ul>
+                  </div>
+
+                  <label class="upsell-check">
+                    <input type="checkbox" id="upsellCheck" />
+                    <span class="upsell-check-box" aria-hidden="true"></span>
+                    <span class="upsell-check-text">
+                      <strong>Sí, agrégalo a mi pedido</strong>
+                      <small>Te cotizamos el extra por WhatsApp según tu caso</small>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <button class="btn btn-whatsapp" id="orderBtn" disabled>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                  <path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-1.6-.8-2.7-1.4-3.8-3.2-.3-.5.3-.5.8-1.5.1-.2 0-.3 0-.5 0-.1-.7-1.6-.9-2.2-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.2-.3-.2-.6-.4M12 21.5c-1.6 0-3.2-.4-4.6-1.2L2 22l1.7-5.3c-.9-1.4-1.3-3.1-1.3-4.7C2.4 7 6.7 2.7 12 2.7s9.6 4.3 9.6 9.6c0 5.3-4.3 9.6-9.6 9.6"/>
+                </svg>
+                <span>Pedir por WhatsApp</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- CATÁLOGO ======================================================== -->
+      <section id="catalogo" class="catalog">
+        <header class="section-head">
+          <span class="eyebrow">Catálogo</span>
+          <h2>Listos para imprimir.</h2>
+          <p>Modelos curados, listos en tu material y color favoritos.</p>
+        </header>
+
+        <div class="catalog-grid" id="catalogGrid">
+          <!-- Generated by JS -->
+        </div>
+      </section>
+
+      <!-- MATERIALES ====================================================== -->
+      <section id="materiales" class="materials">
+        <header class="section-head">
+          <span class="eyebrow">Materiales</span>
+          <h2>Cada material<br />tiene su momento.</h2>
+        </header>
+
+        <div class="materials-grid">
+          <article class="mat-card" style="--mat-c: var(--c-peach)">
+            <div class="mat-shape">
+              <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+                <circle cx="50" cy="50" r="32" fill="var(--c-peach)" />
+                <circle cx="50" cy="50" r="32" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="1" />
+              </svg>
+            </div>
+            <h3>PLA</h3>
+            <p class="mat-tag">Decorativo · Fácil</p>
+            <p class="mat-body">El más popular. Acabado liso, amplia gama de colores, biodegradable. No aguanta sol directo ni más de 60°C.</p>
+            <ul class="mat-uses">
+              <li>Figuras y regalos</li>
+              <li>Prototipos visuales</li>
+              <li>Decoración de interior</li>
+            </ul>
+            <span class="mat-rate">$3.00 MXN / g</span>
+          </article>
+
+          <article class="mat-card" style="--mat-c: var(--c-mint)">
+            <div class="mat-shape">
+              <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+                <rect x="22" y="22" width="56" height="56" rx="8" fill="var(--c-mint)" />
+                <rect x="22" y="22" width="56" height="56" rx="8" fill="none" stroke="rgba(0,0,0,.08)" />
+              </svg>
+            </div>
+            <h3>PETG</h3>
+            <p class="mat-tag">Resistente · Funcional</p>
+            <p class="mat-body">Tenaz, resistente a humedad y químicos. Aguanta más calor que el PLA. Ideal cuando la pieza tiene que trabajar.</p>
+            <ul class="mat-uses">
+              <li>Piezas mecánicas</li>
+              <li>Contenedores y exteriores</li>
+              <li>Repuestos funcionales</li>
+            </ul>
+            <span class="mat-rate">$4.50 MXN / g</span>
+          </article>
+
+          <article class="mat-card" style="--mat-c: var(--c-lavender)">
+            <div class="mat-shape">
+              <svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
+                <path d="M50 18 L82 50 L50 82 L18 50 Z" fill="var(--c-lavender)" />
+                <path d="M50 18 L82 50 L50 82 L18 50 Z" fill="none" stroke="rgba(0,0,0,.08)" />
+              </svg>
+            </div>
+            <h3>TPU</h3>
+            <p class="mat-tag">Flexible · Elástico</p>
+            <p class="mat-body">Se siente como goma. Se dobla, comprime, recupera forma. Cuando rigidez no es lo que buscas.</p>
+            <ul class="mat-uses">
+              <li>Fundas y protectores</li>
+              <li>Juntas y empaques</li>
+              <li>Suelas, bandas, agarres</li>
+            </ul>
+            <span class="mat-rate">$7.00 MXN / g</span>
+          </article>
+        </div>
+      </section>
+
+      <!-- CONTACTO ======================================================== -->
+      <section id="contacto" class="contact">
+        <div class="contact-inner">
+          <div class="contact-text">
+            <span class="eyebrow">Contacto</span>
+            <h2>¿Listo para imprimir?</h2>
+            <p>Te respondo en menos de una hora. CDMX y envíos a toda la República.</p>
+            <a class="btn btn-whatsapp btn-lg" id="contactBtn" href="https://wa.me/525615550445?text=Hola%20Faceta%2C%20me%20interesa%20cotizar%20una%20pieza" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                <path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-1.6-.8-2.7-1.4-3.8-3.2-.3-.5.3-.5.8-1.5.1-.2 0-.3 0-.5 0-.1-.7-1.6-.9-2.2-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.2-.3-.2-.6-.4M12 21.5c-1.6 0-3.2-.4-4.6-1.2L2 22l1.7-5.3c-.9-1.4-1.3-3.1-1.3-4.7C2.4 7 6.7 2.7 12 2.7s9.6 4.3 9.6 9.6c0 5.3-4.3 9.6-9.6 9.6"/>
+              </svg>
+              Hablemos por WhatsApp
+            </a>
+            <p class="contact-tel">+52 56 1555 0445</p>
+          </div>
+          <div class="contact-visual">
+            <div id="contactCanvas" class="contact-canvas"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="logo-mark">
+            <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true">
+              <path fill="var(--c-lavender)" d="M16 3 L29 11 L29 22 L16 30 L3 22 L3 11 Z" />
+              <path fill="var(--c-peach)" d="M16 3 L29 11 L16 18 Z" opacity=".9" />
+              <path fill="var(--c-mint)" d="M16 18 L29 11 L29 22 Z" opacity=".9" />
+            </svg>
+          </span>
+          <span>Faceta</span>
+        </div>
+        <p class="footer-tag">Impresión 3D bajo demanda · Hecho con cuidado en CDMX</p>
+        <p class="footer-copy">© 2026 Faceta · Todos los derechos reservados</p>
+      </div>
+    </footer>
+
+    <!-- Toast for upload errors -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Floating help (FAQ) -->
+    <button class="fab-help" id="fabHelp" type="button" aria-label="Ayuda y preguntas frecuentes" aria-haspopup="dialog">
+      <span class="fab-help-icon">?</span>
+      <span class="fab-help-label">Ayuda</span>
+    </button>
+
+    <!-- ===== DIALOG: ¿Solo tienes una foto? ===================================== -->
+    <dialog class="modal" id="photoModal" aria-labelledby="photoModalTitle">
+      <div class="modal-card">
+        <header class="modal-head">
+          <div>
+            <span class="eyebrow">¿No tienes archivo 3D?</span>
+            <h3 id="photoModalTitle">¿Solo tienes una foto? <em>Tres caminos.</em></h3>
+          </div>
+          <button class="modal-close" data-close-modal aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </header>
+
+        <div class="modal-body">
+          <article class="mini-path">
+            <div class="mini-path-head">
+              <div class="mini-path-icon" style="--p-c: var(--c-mint)">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" fill="var(--c-mint)" stroke="none"/><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="10" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg>
+              </div>
+              <div>
+                <strong>Convertir con AI</strong>
+                <small>gratis · más rápido</small>
+              </div>
+            </div>
+            <p>Sube tu foto a una herramienta automática y descarga el STL en minutos. Funciona bien para objetos sencillos.</p>
+            <div class="mini-path-links">
+              <a href="https://www.meshy.ai/" target="_blank" rel="noopener">Meshy.ai</a>
+              <a href="https://www.tripo3d.ai/" target="_blank" rel="noopener">Tripo 3D</a>
+              <a href="https://poly.cam/" target="_blank" rel="noopener">Polycam</a>
+            </div>
+          </article>
+
+          <article class="mini-path mini-path-feature">
+            <div class="mini-path-head">
+              <div class="mini-path-icon" style="--p-c: var(--c-peach)">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="1" fill="var(--c-peach)" stroke="none"/><rect x="4" y="6" width="16" height="12" rx="1"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <div>
+                <strong>Litofania</strong>
+                <small>para fotos planas · servicio nuestro</small>
+              </div>
+            </div>
+            <p>Convertimos tu foto en relieve traslúcido. Con luz detrás, aparece la imagen como un fantasma. Especial para retratos, mascotas, recuerdos.</p>
+            <a class="btn btn-primary btn-sm" href="https://wa.me/525615550445?text=Hola%20Faceta%2C%20quiero%20una%20litofania%20a%20partir%20de%20una%20foto" target="_blank" rel="noopener">Pedir litofania</a>
+          </article>
+
+          <article class="mini-path">
+            <div class="mini-path-head">
+              <div class="mini-path-icon" style="--p-c: var(--c-lavender)">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 17-6 6v-2l6-6" fill="var(--c-lavender)" stroke="none"/><path d="m9 17-6 6v-2l6-6"/><path d="m9 17 9-9 3 3-9 9-3-3z" fill="var(--c-lavender)" stroke="none" opacity=".6"/><path d="m9 17 9-9 3 3-9 9-3-3z"/></svg>
+              </div>
+              <div>
+                <strong>Te lo modelamos</strong>
+                <small>premium · desde $200 MXN</small>
+              </div>
+            </div>
+            <p>Mándanos tu foto, boceto o solo descríbenos la idea. Te entregamos el STL listo, con hasta 3 ajustes.</p>
+            <a class="btn btn-ghost btn-sm" href="https://wa.me/525615550445?text=Hola%20Faceta%2C%20tengo%20una%20foto%2Fidea%20y%20quiero%20que%20me%20modelen%20el%20STL" target="_blank" rel="noopener">Cotizar modelado</a>
+          </article>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ===== DRAWER: FAQ ====================================================== -->
+    <dialog class="drawer" id="faqDrawer" aria-labelledby="faqDrawerTitle">
+      <div class="drawer-card">
+        <header class="drawer-head">
+          <div>
+            <span class="eyebrow">Centro de ayuda</span>
+            <h3 id="faqDrawerTitle">Preguntas frecuentes</h3>
+          </div>
+          <button class="modal-close" data-close-modal aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </header>
+
+        <div class="drawer-body">
+          <details class="faq-item">
+            <summary><span>¿Cuánto tarda mi pedido?</span><span class="faq-toggle"></span></summary>
+            <div class="faq-body"><p>Piezas pequeñas (menos de 50g) en 24h. Medianas en 1–2 días. Si llevas chip NFC + web, súmale 1 día.</p></div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span>¿Hacen envíos?</span><span class="faq-toggle"></span></summary>
+            <div class="faq-body"><p>CDMX en moto el mismo día (zonas centrales). Resto del país por paquetería (1–4 días). El costo se calcula en WhatsApp.</p></div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span>¿Qué archivos aceptan?</span><span class="faq-toggle"></span></summary>
+            <div class="faq-body"><p>STL sube directo al cotizador. También aceptamos OBJ, 3MF y STEP por WhatsApp. Si solo tienes foto, usa el botón <em>"¿Solo tienes una foto?"</em> en el cotizador.</p></div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span>¿Cómo se paga?</span><span class="faq-toggle"></span></summary>
+            <div class="faq-body"><p>Pedidos &lt; $300 MXN: pago al entregar. Más grandes: 50% al confirmar, 50% al entregar. Transferencia, depósito o efectivo.</p></div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span>¿Y si la pieza sale mal?</span><span class="faq-toggle"></span></summary>
+            <div class="faq-body"><p>Si es por nuestra culpa, la reimprimimos sin cobro. Si el archivo viene con problemas, te avisamos antes de imprimir.</p></div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span>¿Hasta qué tamaño imprimen?</span><span class="faq-toggle"></span></summary>
+            <div class="faq-body"><p>Una sola pieza hasta 25 × 25 × 25 cm. Más grande lo dividimos y ensamblamos.</p></div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span>¿El chip NFC se daña?</span><span class="faq-toggle"></span></summary>
+            <div class="faq-body"><p>No. Va embebido <em>dentro</em> de la pieza. Sin baterías, dura más de 10 años, reescribible cientos de veces.</p></div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span>¿Qué celulares leen el chip?</span><span class="faq-toggle"></span></summary>
+            <div class="faq-body"><p>iPhone (7 en adelante) y la mayoría de Android modernos. Acerca el celular y la web se abre sola.</p></div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span>¿Hacen modelado desde cero?</span><span class="faq-toggle"></span></summary>
+            <div class="faq-body"><p>Sí. Mándanos boceto o idea por WhatsApp. Modelado desde $200 MXN, hasta 3 ajustes incluidos.</p></div>
+          </details>
+        </div>
+
+        <footer class="drawer-foot">
+          <p>¿No encontraste tu duda?</p>
+          <a class="btn btn-whatsapp btn-sm" href="https://wa.me/525615550445?text=Hola%20Faceta%2C%20tengo%20una%20duda" target="_blank" rel="noopener">Pregúntanos por WhatsApp</a>
+        </footer>
+      </div>
+    </dialog>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
