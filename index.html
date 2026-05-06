@@ -241,13 +241,59 @@
               </div>
             </div>
 
+            <div class="control-block">
+              <div class="control-label-row">
+                <label class="control-label" for="qtyInput">Cantidad</label>
+                <div class="qty-stepper" role="group" aria-label="Cantidad">
+                  <button class="qty-btn" type="button" data-qty="-1" aria-label="Restar uno">−</button>
+                  <input type="number" id="qtyInput" min="1" max="500" step="1" value="1" inputmode="numeric" />
+                  <button class="qty-btn" type="button" data-qty="1" aria-label="Sumar uno">+</button>
+                </div>
+              </div>
+
+              <div class="vol-tiers" id="volTiers" role="list" aria-label="Descuento por volumen">
+                <button class="vol-tier is-active is-reached" type="button" data-qty="1"  role="listitem">
+                  <strong>1</strong><span>0%</span>
+                </button>
+                <button class="vol-tier" type="button" data-qty="5"  role="listitem">
+                  <strong>5+</strong><span>5%</span>
+                </button>
+                <button class="vol-tier" type="button" data-qty="10" role="listitem">
+                  <strong>10+</strong><span>10%</span>
+                </button>
+                <button class="vol-tier" type="button" data-qty="25" role="listitem">
+                  <strong>25+</strong><span>15%</span>
+                </button>
+                <button class="vol-tier" type="button" data-qty="50" role="listitem">
+                  <strong>50+</strong><span>20%</span>
+                </button>
+              </div>
+              <p class="vol-hint" id="volHint">Más cantidad, mejor precio. Toca un tier para saltar.</p>
+            </div>
+
             <div class="price-card">
               <div class="price-meta">
-                <div><span>Peso</span><strong id="weightMeta">— g</strong></div>
-                <div><span>Tiempo</span><strong id="timeMeta">— h</strong></div>
+                <div><span>Peso por pieza</span><strong id="weightMeta">— g</strong></div>
+                <div><span>Tiempo total</span><strong id="timeMeta">— h</strong></div>
                 <div><span>Material</span><strong id="materialMeta">PLA</strong></div>
               </div>
               <div class="price-divider"></div>
+
+              <div class="price-breakdown" id="priceBreakdown" hidden>
+                <div class="pb-row">
+                  <span>Unidad</span>
+                  <span id="pbUnit">$—</span>
+                </div>
+                <div class="pb-row">
+                  <span id="pbQtyLabel">× 1</span>
+                  <span id="pbSubtotal">$—</span>
+                </div>
+                <div class="pb-row pb-discount" id="pbDiscountRow" hidden>
+                  <span id="pbDiscountLabel">Descuento volumen</span>
+                  <span id="pbDiscount">−$—</span>
+                </div>
+              </div>
+
               <div class="price-display">
                 <span class="price-currency">$</span>
                 <span class="price-value" id="priceNum">—</span>

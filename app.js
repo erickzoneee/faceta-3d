@@ -28,6 +28,18 @@ const CONFIG = {
 
   setupTimeMin: 10,         // tiempo fijo de preparación por trabajo (minutos)
   shellFraction: 0.10,      // % del volumen ocupado por paredes/perímetros
+
+  /* Descuento por volumen — escalonado.
+     `qty` = cantidad mínima para entrar al tier; `discount` = fracción 0–1.
+     Editable: ajusta los umbrales y porcentajes a tu gusto. */
+  quantityTiers: [
+    { qty: 1,  discount: 0.00 },
+    { qty: 5,  discount: 0.05 },
+    { qty: 10, discount: 0.10 },
+    { qty: 25, discount: 0.15 },
+    { qty: 50, discount: 0.20 }
+  ],
+  maxQuantity: 500
 };
 
 const COLOR_NAMES = {
@@ -47,6 +59,7 @@ const state = {
   infill: 20,         // %
   scale: 100,         // %
   color: '#F4C2C2',
+  quantity: 1,        // unidades a producir
   modelName: null,    // null = sin modelo cargado
   // Geometría / métricas
   volume_mm3: 0,
@@ -60,8 +73,8 @@ const state = {
 /* =========================================================================
    UTILIDADES
    ========================================================================= */
-const $ = (sel) => document.querySelector(sel);
-const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 function showToast(msg, ms = 2400) {
   const t = $('#toast');
@@ -148,11 +161,13 @@ function animateNumber(el, from, to, duration = 600) {
 
 /* =========================================================================
    CÁLCULO DE COTIZACIÓN
+   computeQuote devuelve precio UNITARIO (peso, tiempo, unidad).
+   El total con descuento por volumen lo arma computeOrder().
    ========================================================================= */
 function computeQuote(material = state.material) {
   const m = CONFIG.materials[material];
   if (!state.volume_mm3 || !m) {
-    return { weight: 0, time: 0, price: 0 };
+    return { weight: 0, time: 0, unitPrice: 0 };
   }
   const scaleFactor = Math.pow(state.scale / 100, 3);
   const volume_cm3 = (state.volume_mm3 * scaleFactor) / 1000;
@@ -164,39 +179,99 @@ function computeQuote(material = state.material) {
 
   const time = weight * m.minPerGram + CONFIG.setupTimeMin;
 
-  let price = weight * m.rate + CONFIG.setupFee;
-  price = Math.max(price, CONFIG.minimumOrder);
+  let unitPrice = weight * m.rate + CONFIG.setupFee;
+  unitPrice = Math.max(unitPrice, CONFIG.minimumOrder);
 
-  return { weight, time, price };
+  return { weight, time, unitPrice };
+}
+
+/* Devuelve el tier activo para una cantidad dada. */
+function tierFor(qty) {
+  const tiers = CONFIG.quantityTiers;
+  let active = tiers[0];
+  for (const t of tiers) {
+    if (qty >= t.qty) active = t;
+  }
+  return active;
+}
+
+/* Devuelve el siguiente tier (para nudge "lleva X más para…"). */
+function nextTier(qty) {
+  return CONFIG.quantityTiers.find(t => qty < t.qty) || null;
+}
+
+/* Cotización completa para la orden: unidad → subtotal → descuento → total. */
+function computeOrder(material = state.material, quantity = state.quantity) {
+  const q = computeQuote(material);
+  const qty = Math.max(1, Math.min(CONFIG.maxQuantity, quantity | 0));
+  const subtotal = q.unitPrice * qty;
+  const tier = tierFor(qty);
+  const discount = subtotal * tier.discount;
+  const total = subtotal - discount;
+  const totalTime = q.time * qty;
+  return {
+    weight: q.weight,
+    time: q.time,
+    unitPrice: q.unitPrice,
+    quantity: qty,
+    subtotal,
+    discountRate: tier.discount,
+    discount,
+    total,
+    totalTime
+  };
 }
 
 let _lastPrice = 0;
 
 function refreshUI() {
-  const q = computeQuote();
+  const o = computeOrder();
   // Peso, tiempo, material en meta
-  $('#weightMeta').textContent = q.weight ? `${q.weight.toFixed(1)} g` : '— g';
-  $('#timeMeta').textContent = q.time ? formatTime(q.time) : '— h';
+  $('#weightMeta').textContent = o.weight ? `${o.weight.toFixed(1)} g` : '— g';
+  $('#timeMeta').textContent = o.time ? formatTime(o.totalTime) : '— h';
   $('#materialMeta').textContent = state.material;
 
-  // Precio principal con animación
+  // Desglose por unidad/subtotal/descuento (visible si qty > 1)
+  const breakdown = $('#priceBreakdown');
+  if (breakdown) {
+    const showBreakdown = o.quantity > 1 && o.unitPrice > 0;
+    breakdown.hidden = !showBreakdown;
+    if (showBreakdown) {
+      $('#pbUnit').textContent = `$${format$(o.unitPrice)}`;
+      $('#pbQtyLabel').textContent = `× ${o.quantity}`;
+      $('#pbSubtotal').textContent = `$${format$(o.subtotal)}`;
+      const discRow = $('#pbDiscountRow');
+      if (o.discount > 0) {
+        discRow.hidden = false;
+        $('#pbDiscountLabel').textContent = `Descuento ${Math.round(o.discountRate * 100)}%`;
+        $('#pbDiscount').textContent = `−$${format$(o.discount)}`;
+      } else {
+        discRow.hidden = true;
+      }
+    }
+  }
+
+  // Precio total con animación
   const priceEl = $('#priceNum');
-  if (q.price) {
-    animateNumber(priceEl, _lastPrice, q.price, 500);
-    _lastPrice = q.price;
+  if (o.total) {
+    animateNumber(priceEl, _lastPrice, o.total, 500);
+    _lastPrice = o.total;
   } else {
     priceEl.textContent = '—';
     _lastPrice = 0;
   }
 
-  // Comparador entre materiales
+  // Escalera de tiers de descuento por volumen
+  refreshTiers(o);
+
+  // Comparador entre materiales (totales con descuento aplicado)
   const compare = $('#priceCompare');
   if (state.volume_mm3) {
     compare.hidden = false;
     $$('.alt-pill').forEach(pill => {
       const mat = pill.dataset.alt;
-      const altPrice = computeQuote(mat).price;
-      pill.textContent = `${mat} $${format$(altPrice)}`;
+      const altTotal = computeOrder(mat).total;
+      pill.textContent = `${mat} $${format$(altTotal)}`;
       pill.style.opacity = mat === state.material ? '1' : '0.6';
     });
   } else {
@@ -205,6 +280,40 @@ function refreshUI() {
 
   // Botón WhatsApp habilitado solo con modelo cargado
   $('#orderBtn').disabled = !state.modelName;
+}
+
+function refreshTiers(o) {
+  const tiersEl = $('#volTiers');
+  const hintEl = $('#volHint');
+  if (!tiersEl || !hintEl) return;
+
+  const qty = o.quantity;
+  const active = tierFor(qty);
+  // Marcar tier activo y los superados
+  $$('.vol-tier', tiersEl).forEach(el => {
+    const tQty = +el.dataset.qty;
+    el.classList.toggle('is-reached', qty >= tQty);
+    el.classList.toggle('is-active', tQty === active.qty);
+  });
+
+  // Hint contextual
+  if (!state.volume_mm3) {
+    hintEl.textContent = 'Sube un modelo para ver el descuento.';
+    hintEl.classList.remove('is-celebrate', 'is-nudge');
+    return;
+  }
+  const next = nextTier(qty);
+  if (next) {
+    const need = next.qty - qty;
+    const pct = Math.round(next.discount * 100);
+    hintEl.textContent = `Lleva ${need} más para ahorrar ${pct}%.`;
+    hintEl.classList.remove('is-celebrate');
+    hintEl.classList.add('is-nudge');
+  } else {
+    hintEl.textContent = `¡Máximo descuento aplicado (${Math.round(active.discount * 100)}%)!`;
+    hintEl.classList.add('is-celebrate');
+    hintEl.classList.remove('is-nudge');
+  }
 }
 
 /* =========================================================================
@@ -668,13 +777,45 @@ function initControls() {
       }
     });
   });
+
+  // Cantidad — stepper + tiers
+  const qtyInput = $('#qtyInput');
+  qtyInput?.addEventListener('input', () => {
+    setQuantity(qtyInput.value);
+  });
+  qtyInput?.addEventListener('blur', () => {
+    qtyInput.value = state.quantity;
+  });
+
+  $$('.qty-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const delta = +btn.dataset.qty;
+      setQuantity(state.quantity + delta);
+    });
+  });
+
+  // Click directo en un tier salta a esa cantidad
+  $$('.vol-tier').forEach(t => {
+    t.addEventListener('click', () => {
+      setQuantity(+t.dataset.qty);
+    });
+  });
+}
+
+/* Setter centralizado de cantidad — clamp y refresh. */
+function setQuantity(n) {
+  const v = Math.max(1, Math.min(CONFIG.maxQuantity, parseInt(n, 10) || 1));
+  state.quantity = v;
+  const inp = $('#qtyInput');
+  if (inp && inp.value != v) inp.value = v;
+  refreshUI();
 }
 
 /* =========================================================================
    WHATSAPP — generar mensaje
    ========================================================================= */
 function buildWhatsAppMessage() {
-  const q = computeQuote();
+  const o = computeOrder();
   const colorName = COLOR_NAMES[state.color] || state.color;
   const lines = [
     `Hola ${CONFIG.brand}, quiero pedir una impresión 3D:`,
@@ -684,12 +825,21 @@ function buildWhatsAppMessage() {
     `• Color: ${colorName}`,
     `• Relleno: ${state.infill}%`,
     `• Escala: ${state.scale}%`,
+    `• Cantidad: ${o.quantity} ${o.quantity === 1 ? 'unidad' : 'unidades'}`,
     ``,
     `Estimación:`,
-    `• Peso: ${q.weight.toFixed(1)} g`,
-    `• Tiempo: ${formatTime(q.time)}`,
-    `• Total: $${format$(q.price)} ${CONFIG.currency}`,
+    `• Peso por pieza: ${o.weight.toFixed(1)} g`,
+    `• Tiempo total: ${formatTime(o.totalTime)}`,
   ];
+
+  if (o.quantity > 1) {
+    lines.push(`• Precio unitario: $${format$(o.unitPrice)} ${CONFIG.currency}`);
+    lines.push(`• Subtotal: $${format$(o.subtotal)} ${CONFIG.currency}`);
+    if (o.discount > 0) {
+      lines.push(`• Descuento por volumen (${Math.round(o.discountRate * 100)}%): −$${format$(o.discount)} ${CONFIG.currency}`);
+    }
+  }
+  lines.push(`• Total: $${format$(o.total)} ${CONFIG.currency}`);
 
   if (state.nfcAddon) {
     lines.push(``);
@@ -716,6 +866,13 @@ function initWhatsApp() {
 /* =========================================================================
    CATÁLOGO — items procedurales
    ========================================================================= */
+/* CATÁLOGO de productos.
+   - `image` (opcional): PNG sin fondo en `assets/products/`. Si existe, la
+     tarjeta lo muestra animado. Si no carga, fallback al 3D procedural.
+   - `build()` (opcional): geometría procedural usada en el cotizador
+     cuando el usuario hace clic en la tarjeta.
+   - `defaultQty`: cantidad inicial al abrir el cotizador (útil para
+     productos tipo "Set de 4"). */
 const CATALOG = [
   {
     name: 'Maceta hexagonal',
@@ -723,11 +880,9 @@ const CATALOG = [
     basePrice: 95,
     accent1: '#BCE3CB',
     accent2: '#F7F4EE',
-    build: () => {
-      // Cilindro hexagonal hueco
-      const outer = new THREE.CylinderGeometry(28, 24, 80, 6, 1, false);
-      return outer;
-    }
+    image: 'assets/products/maceta-hexagonal.png',
+    defaultQty: 1,
+    build: () => new THREE.CylinderGeometry(28, 24, 80, 6, 1, false)
   },
   {
     name: 'Posavasos faceta',
@@ -735,6 +890,8 @@ const CATALOG = [
     basePrice: 60,
     accent1: '#F4C2C2',
     accent2: '#F8DEB1',
+    image: 'assets/products/posavasos.png',
+    defaultQty: 4,
     build: () => new THREE.CylinderGeometry(45, 45, 6, 8, 1, false)
   },
   {
@@ -743,11 +900,9 @@ const CATALOG = [
     basePrice: 110,
     accent1: '#B8C9F1',
     accent2: '#F7F4EE',
-    build: () => {
-      // Aproximación: caja con bisel
-      const geo = new THREE.BoxGeometry(80, 100, 60);
-      return geo;
-    }
+    image: 'assets/products/soporte-celular.png',
+    defaultQty: 1,
+    build: () => new THREE.BoxGeometry(80, 100, 60)
   },
   {
     name: 'Organizador modular',
@@ -755,6 +910,8 @@ const CATALOG = [
     basePrice: 140,
     accent1: '#F8DEB1',
     accent2: '#BCE3CB',
+    image: 'assets/products/organizador.png',
+    defaultQty: 2,
     build: () => new THREE.BoxGeometry(100, 60, 100)
   },
   {
@@ -763,6 +920,8 @@ const CATALOG = [
     basePrice: 35,
     accent1: '#F4C2C2',
     accent2: '#B8C9F1',
+    image: 'assets/products/llavero.png',
+    defaultQty: 1,
     build: () => new THREE.TorusGeometry(20, 4, 16, 32)
   },
   {
@@ -771,6 +930,8 @@ const CATALOG = [
     basePrice: 165,
     accent1: '#BCE3CB',
     accent2: '#B8C9F1',
+    image: 'assets/products/vasija-ondulada.png',
+    defaultQty: 1,
     build: () => {
       // Lathe cerrado: arranca y termina en r=0 → sólido manifold
       const points = [new THREE.Vector2(0, 0)];
@@ -841,6 +1002,27 @@ function makeCatalogPreview(container, item) {
   return { scene, camera, renderer, mesh, geometry, resize };
 }
 
+/* Render del thumbnail con PNG: imagen flotante + sombra suave + tilt. */
+function makeCatalogImageThumb(thumb, item) {
+  thumb.classList.add('cat-thumb-img');
+  thumb.innerHTML = `
+    <span class="cat-img-shadow" aria-hidden="true"></span>
+    <img class="cat-img" src="${item.image}" alt="${item.name}" draggable="false" />
+  `;
+  // Tilt reactivo al mouse (efecto 3D suave, sólo en hover/desktop)
+  thumb.addEventListener('mousemove', (e) => {
+    const r = thumb.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    thumb.style.setProperty('--tilt-x', `${py * -8}deg`);
+    thumb.style.setProperty('--tilt-y', `${px *  8}deg`);
+  });
+  thumb.addEventListener('mouseleave', () => {
+    thumb.style.setProperty('--tilt-x', '0deg');
+    thumb.style.setProperty('--tilt-y', '0deg');
+  });
+}
+
 function initCatalog() {
   const grid = $('#catalogGrid');
   if (!grid) return;
@@ -866,14 +1048,34 @@ function initCatalog() {
     grid.appendChild(card);
 
     const thumb = card.querySelector('.cat-thumb');
-    requestAnimationFrame(() => {
-      const ctx = makeCatalogPreview(thumb, item);
-      previews.push(ctx);
-    });
+
+    // Si tiene imagen, intentamos cargarla. Si falla, fallback a 3D procedural.
+    if (item.image) {
+      const probe = new Image();
+      probe.onload = () => makeCatalogImageThumb(thumb, item);
+      probe.onerror = () => {
+        // Imagen aún no existe → render procedural como fallback
+        requestAnimationFrame(() => {
+          const ctx = makeCatalogPreview(thumb, item);
+          previews.push(ctx);
+        });
+      };
+      probe.src = item.image;
+    } else {
+      requestAnimationFrame(() => {
+        const ctx = makeCatalogPreview(thumb, item);
+        previews.push(ctx);
+      });
+    }
 
     card.addEventListener('click', () => {
-      const fresh = item.build();
-      loadGeometry(fresh, item.name);
+      if (typeof item.build === 'function') {
+        const fresh = item.build();
+        loadGeometry(fresh, item.name);
+      }
+      // Cantidad por defecto del item (e.g. Set de 4 → qty 4)
+      const dq = item.defaultQty || 1;
+      setQuantity(dq);
       $('#cotizador').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
